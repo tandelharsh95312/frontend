@@ -9,13 +9,18 @@ export default function FAQSection({ cityName, stateName, todayRate, sectionData
   const { settings, blocks, block_order } = sectionData || {};
   const faqBlocks = block_order ? block_order.map(id => blocks[id]) : [];
 
+  const faqToday = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+
   const replaceShortcodes = (text) => {
     if (!text || typeof text !== 'string') return text;
     let processed = text
       .replaceAll('{{ page.metafields.custom.city_name.value }}', cityName)
       .replaceAll('{{ page.metafields.custom.state_name.value }}', stateName)
       .replaceAll('{cityName}', cityName)
-      .replaceAll('{stateName}', stateName);
+      .replaceAll('{stateName}', stateName)
+      // Date placeholders must never show as raw "[current_date]" text.
+      .replaceAll('[current_date_timestamp]', faqToday)
+      .replaceAll('[current_date]', faqToday);
 
     // todayRate is per gram
     const rate24_10 = todayRate * 10;

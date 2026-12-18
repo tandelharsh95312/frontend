@@ -1,29 +1,11 @@
 "use client";
 
-import { useState } from "react";
-
-const quotes = [
-  "Jewelry is like the perfect spice - it always complements what’s already there.",
-  "Every piece of jewelry tells a story.",
-  "Life is too short to wear boring jewelry.",
-  "Jewelry has the power to be the one little thing that makes you feel unique.",
-  "A piece of jewelry is often a piece of art. It becomes valuable when cherished.",
-  "Jewelry should tell a story about the person who’s wearing it.",
-  "Elegance is not standing out, but being remembered.",
-  "Diamonds are a girl's best friend.",
-  "Beauty is who you are. Jewelry is simply the icing on the cake.",
-  "Wear your confidence like jewelry."
-];
+// One fixed line instead of a random quote: rate pages render on every request,
+// so this fallback is part of the HTML crawlers receive, and a random quote made
+// that HTML different on every load.
+const LOADING_LINE = "Every piece of jewelry tells a story.";
 
 export default function Loading() {
-  // Picked during render, not in an effect: this component is now the
-  // server-rendered Suspense fallback, and React never hydrates a pending
-  // fallback (it swaps the streamed content in instead), so an effect here
-  // would never run and the quote would stay empty. The lazy initializer runs
-  // once per render pass, on the server for streamed pages and on the client
-  // for in-app navigations, so a quote is always present.
-  const [quote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)]);
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-black p-6">
       <div className="relative flex items-center justify-center mb-8">
@@ -37,11 +19,9 @@ export default function Loading() {
         <p className="text-sm uppercase tracking-[0.2em] text-zinc-400 font-medium">
           Loading Luxury
         </p>
-        {quote && (
-          <p className="text-xl font-serif italic text-zinc-800 dark:text-zinc-200 leading-relaxed">
-            "{quote}"
-          </p>
-        )}
+        <p className="text-xl font-serif italic text-zinc-800 dark:text-zinc-200 leading-relaxed">
+          "{LOADING_LINE}"
+        </p>
       </div>
     </div>
   );

@@ -3,13 +3,6 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { useSitePathname } from "@/hooks/useSitePathname";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import Responsive from "@/components/common/Responsive";
 import { footerStoreLinks } from "@/lib/storeContent";
 
 const STORE_LINKS_TITLE = "Visit our stores:";
@@ -156,63 +149,33 @@ export default function PopularSearchesClient({ storePages = null }) {
           </HeadingTag>
         )}
 
-        {<Responsive
-          maxMobilePx={1024}
-          mobile={(
-          <Accordion type="single" collapsible defaultValue="item-0" className="w-full">
-            {sections.map((section, idx) => (
-              <AccordionItem key={idx} value={`item-${idx}`} className="border-b border-gray-200">
-                <AccordionTrigger className="font-abhaya text-sm font-bold py-4 hover:no-underline text-primary">
-                  {section.title}
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4">
-                    {section.links.map((link, lIdx) => (
-                      <React.Fragment key={lIdx}>
-                        <Link prefetch={false}
-                          href={link.href}
-                          className="font-figtree text-xs text-gray-600 hover:text-primary transition-colors"
-                        >
-                          {link.label}
-                        </Link>
-                        {lIdx < section.links.length - 1 && (
-                          <span className="text-gray-300">|</span>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-          )}
-          desktop={(
-          <div className="flex flex-col gap-6 lg:gap-8">
-            {sections.map((section, idx) => (
-              <div key={idx} className="search-section">
-                <h3 className="font-abhaya text-base font-bold text-primary mb-2">
-                  {section.title}
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  {section.links.map((link, lIdx) => (
-                    <React.Fragment key={lIdx}>
-                      <Link prefetch={false}
-                        href={link.href}
-                        className="font-figtree text-sm text-gray-600 hover:text-primary transition-colors leading-normal"
-                      >
-                        {link.label}
-                      </Link>
-                      {lIdx < section.links.length - 1 && (
-                        <span className="text-gray-300 text-xs">|</span>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
+        {/* One list for every screen size. It used to render a mobile accordion
+            AND a desktop list and hide one with CSS, which left a hidden copy of
+            these links (and the "Visit our stores" block) in every page's HTML. */}
+        <div className="flex flex-col gap-5 lg:gap-8">
+          {sections.map((section, idx) => (
+            <div key={idx} className="search-section">
+              <h3 className="font-abhaya text-sm lg:text-base font-bold text-primary mb-2">
+                {section.title}
+              </h3>
+              <div className="flex flex-wrap items-center gap-x-3 lg:gap-x-4 gap-y-2">
+                {section.links.map((link, lIdx) => (
+                  <React.Fragment key={lIdx}>
+                    <Link prefetch={false}
+                      href={link.href}
+                      className="font-figtree text-xs lg:text-sm text-gray-600 hover:text-primary transition-colors leading-normal"
+                    >
+                      {link.label}
+                    </Link>
+                    {lIdx < section.links.length - 1 && (
+                      <span className="text-gray-300 text-xs">|</span>
+                    )}
+                  </React.Fragment>
+                ))}
               </div>
-            ))}
-          </div>
-          )}
-        />}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

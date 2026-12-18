@@ -160,16 +160,15 @@ function withRateDate(title) {
 }
 
 // ─── Gold rate city meta (competitor-style) ──────────────────────────────────
-// "Todays Gold Rate in Mumbai for 14, 18, 22 & 24 Carat on 18 Aug 2026, 11 AM"
-// Short month keeps the title near the SERP character limit while still
-// carrying the date + current IST time as a freshness signal. Rate pages
-// render with no-store, so the stamp is the actual request time.
+// "Todays Gold Rate in Mumbai for 14, 18, 22 & 24 Carat on 18 Aug 2026"
+// Carries today's IST date only — no hourly time stamp (it changed the title
+// every hour and read as manufactured freshness).
 function goldRateCityMeta(city) {
-  const { fullDate, time } = istRateStamp();
+  const { fullDate } = istRateStamp();
 
   return {
-    title: `Todays Gold Rate in ${city} for 14, 18, 22 & 24 Carat on ${fullDate}, ${time}`,
-    description: `Gold Rate Today in ${city} - ${fullDate}, ${time} IST. Get live gold rates for 14K, 18K, 22K & 24K in ${city} and yesterday's gold rate per gram.`,
+    title: `Todays Gold Rate in ${city} for 14, 18, 22 & 24 Carat on ${fullDate}`,
+    description: `Gold Rate Today in ${city} - ${fullDate}. Get live gold rates for 14K, 18K, 22K & 24K in ${city} and yesterday's gold rate per gram.`,
   };
 }
 
@@ -177,20 +176,20 @@ function goldRateCityMeta(city) {
 // purity grades in place of the karat list, so the whole rate-page set carries
 // the same freshness-stamped competitor-style titles.
 function silverRateCityMeta(city) {
-  const { fullDate, time } = istRateStamp();
+  const { fullDate } = istRateStamp();
 
   return {
-    title: `Todays Silver Rate in ${city} for 999 & 925 Silver on ${fullDate}, ${time}`,
-    description: `Silver Rate Today in ${city} - ${fullDate}, ${time} IST. Get live silver rates for 999 fine & 925 sterling silver per gram and per kg in ${city}, plus yesterday's silver rate.`,
+    title: `Todays Silver Rate in ${city} for 999 & 925 Silver on ${fullDate}`,
+    description: `Silver Rate Today in ${city} - ${fullDate}. Get live silver rates for 999 fine & 925 sterling silver per gram and per kg in ${city}, plus yesterday's silver rate.`,
   };
 }
 
 function platinumRateCityMeta(city) {
-  const { fullDate, time } = istRateStamp();
+  const { fullDate } = istRateStamp();
 
   return {
-    title: `Todays Platinum Rate in ${city} for 950 & 900 Platinum on ${fullDate}, ${time}`,
-    description: `Platinum Rate Today in ${city} - ${fullDate}, ${time} IST. Get live platinum rates for Pt 950 & Pt 900 per gram in ${city} and yesterday's platinum rate per gram.`,
+    title: `Todays Platinum Rate in ${city} for 950 & 900 Platinum on ${fullDate}`,
+    description: `Platinum Rate Today in ${city} - ${fullDate}. Get live platinum rates for Pt 950 & Pt 900 per gram in ${city} and yesterday's platinum rate per gram.`,
   };
 }
 // ─────────────────────────────────────────────────────────────────────────────
@@ -262,7 +261,7 @@ export async function generateMetadata({ params }) {
     description = page?.seo?.description || page?.bodySummary || page?.body?.replace(/<[^>]*>?/gm, "").slice(0, 160);
 
     // Gold rate pages: known city pages get the generated competitor-style
-    // title/description (uniform format, fresh date + IST time). Anything else
+    // title/description (uniform format, today's IST date). Anything else
     // ("gold-rate-today" itself, cities missing from STATE_CITY_MAP) keeps the
     // curated metaobject seo_title / seo_description with the date stamp.
     if (isGoldRatePage) {
@@ -460,13 +459,6 @@ export default async function Page({ params }) {
         } catch {
           goldMeta.history = [];
         }
-        // Freshness stamp for the H1 — the same IST date + time the <title>
-        // carries. Computed here on the server so the client component hydrates
-        // with an identical string instead of tripping a mismatch when the
-        // browser renders on the other side of an hour boundary.
-        if (!ALREADY_DATED.test(goldMeta.heroTitle || "")) {
-          goldMeta.heroStamp = istRateStamp().stamp;
-        }
         page.goldMeta = goldMeta;
       }
     } catch (e) {
@@ -495,12 +487,6 @@ export default async function Page({ params }) {
         } catch {
           silverMeta.history = [];
         }
-        // Freshness stamp for the H1 — same IST date + time the <title> carries,
-        // computed on the server so hydration can't mismatch across an hour
-        // boundary (same reasoning as gold).
-        if (!ALREADY_DATED.test(silverMeta.heroTitle || "")) {
-          silverMeta.heroStamp = istRateStamp().stamp;
-        }
         page.silverMeta = silverMeta;
       }
     } catch (e) {
@@ -526,9 +512,6 @@ export default async function Page({ params }) {
         } catch {
           platinumMeta.history = [];
         }
-        if (!ALREADY_DATED.test(platinumMeta.heroTitle || "")) {
-          platinumMeta.heroStamp = istRateStamp().stamp;
-        }
         page.platinumMeta = platinumMeta;
       }
     } catch (e) {
@@ -536,8 +519,21 @@ export default async function Page({ params }) {
     }
   }
 
-  // Serialize for Client Components (removes BSON ObjectId, etc.)
-  page = JSON.parse(JSON.stringify(page));
+  // Serialize for Client Components (removes BSON ObjectId, etc.).
+  // Date placeholders from Shopify content are filled here, on the server, so the
+  // raw "[current_date]" / "[current_date_timestamp]" tokens never appear in the
+  // page HTML or its embedded data.
+  const placeholderDate = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+  page = JSON.parse(
+    JSON.stringify(page)
+      .replaceAll("[current_date_timestamp]", placeholderDate)
+      .replaceAll("[current_date]", placeholderDate)
+  );
 
   // ── Route to the correct rate page component ─────────────────────────────
   if (isSilverRatePage) {
